@@ -1,7 +1,7 @@
 file(READ "${CMAKE_CURRENT_LIST_DIR}/pack.json" PACK_JSON)
 string(JSON PACK_NAME GET "${PACK_JSON}" name)
 
-foreach(_dep IN ITEMS rigComponent rigProject)
+foreach(_dep IN ITEMS rigProject)
 	if(NOT TARGET ${_dep})
 		if(DEFINED RIGKIT_ROOT AND NOT RIGKIT_ROOT STREQUAL "")
 			set(_dir "${RIGKIT_ROOT}/packs/${_dep}")
@@ -62,7 +62,7 @@ add_library(${PACK_NAME} STATIC
 )
 target_link_libraries(${PACK_NAME} PUBLIC rigkit)
 target_link_libraries(${PACK_NAME} PRIVATE lcms2)
-foreach(_dep IN ITEMS rigComponent rigProject)
+foreach(_dep IN ITEMS rigProject)
 	if(TARGET ${_dep})
 		target_link_libraries(${PACK_NAME} PUBLIC ${_dep})
 	endif()
