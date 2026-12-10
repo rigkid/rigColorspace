@@ -1,10 +1,9 @@
 #include "ColorSerializers.h"
 
 #include "core/TypeJson.h"
-#include "AddSerializer.h"
+#include "ecs/AddSerializer.h"
+#include "ecs/EntityIdRemap.h"
 #include "CColor.h"
-#include "ComponentSerializerRegistry.h"
-#include "EntityIdRemap.h"
 
 #include <cmath>
 

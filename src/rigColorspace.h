@@ -9,8 +9,8 @@ namespace rigkit {
  * (`ColorConvert`), ICC transforms via Little CMS (`ColorIcc`), LUT atlas baking
  * (`ColorLut`), profile discovery (`ColorProfiles`), grey value and contrast
  * (`ColorTheory`), palette harmonies (`ColorHarmony`), and CMYK ink separation
- * (`ColorSeparation`). When rigProject is loaded, setup registers `.rig` codecs
- * for those PODs. No ImGui, no Draw systems.
+ * (`ColorSeparation`). Setup files `.rig` codecs (colour, plus the `rig.paint.*`
+ * reference PODs) on `MEcs::serializers()`. No ImGui, no Draw systems.
  */
 class rigColorspace : public IPack {
   public:

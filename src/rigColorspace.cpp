@@ -6,7 +6,7 @@
 #include "ecs/MEcs.h"
 #include "CColor.h"
 #include "ColorSerializers.h"
-#include "rigProject.h"
+#include "PaintSerializers.h"
 
 #include <memory>
 #include <spdlog/spdlog.h>
@@ -34,14 +34,8 @@ void rigColorspace::setup() {
 	ecs->registerComponent<ecs::CPaintStroke>("PaintStroke", true);
 	ecs->registerComponent<ecs::CSwatchLibrary>("SwatchLibrary", true);
 
-	if (auto* packs = engine->getPackManager()) {
-		if (auto doc = std::dynamic_pointer_cast<rigProject>(packs->getPack("rigProject"))) {
-			color::registerProjectSerializers(doc->serializer().registry());
-			spdlog::info("[rigColorspace] registered color codecs on rigProject");
-		} else {
-			spdlog::warn("[rigColorspace] rigProject not loaded - .rig codecs skipped");
-		}
-	}
+	color::registerProjectSerializers(ecs->serializers());
+	color::registerPaintSerializers(ecs->serializers());
 
 	spdlog::info("[rigColorspace] registered Color + PaintFill/Stroke + SwatchLibrary");
 }

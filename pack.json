@@ -8,8 +8,8 @@
   "description": "Portable color POD (RGB + CMYK) with convert, grey value, harmony and ink separation helpers",
   "dependencies": [
     {
-      "name": "rigProject",
-      "url": "https://github.com/rigkid/rigProject.git",
+      "name": "rigComponent",
+      "url": "https://github.com/rigkid/rigComponent.git",
       "ref": "main"
     }
   ],
