@@ -2,7 +2,7 @@
 
 /**
  * @file
- * @brief `.rig` codecs for the `rig.paint.*` reference PODs in **rigComponent**.
+ * @brief `.rig` codecs for the @c rig.paint\.* reference PODs in **rigComponent**.
  */
 
 namespace rigkit {
