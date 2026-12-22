@@ -29,6 +29,31 @@ struct InkTarget {
  */
 InkTarget resolveInk(const ecs::CInkSetup* setup, const std::string& ink);
 
+/** @brief How many places name one spot ink. */
+struct InkUsage {
+	int swatches = 0; ///< Swatch library entries whose colour carries the ink
+	int objects = 0;  ///< Paint entities (`CColor`) carrying the ink
+};
+
+/** @brief Count the swatches and paint entities that name @p ink. */
+InkUsage inkUsage(entt::registry& reg, const std::string& ink);
+
+/**
+ * @brief Rename a spot ink everywhere: swatches, paint entities, Ink Manager rules and aliases.
+ * @details Renaming onto an ink that already exists merges the two. Swatches that carry the
+ * old ink as their label take the new label too. Returns the number of colours changed.
+ * Process names and empty names are the caller's to refuse.
+ */
+int renameInk(entt::registry& reg, const std::string& from, const std::string& to);
+
+/**
+ * @brief Delete a spot ink that no object uses.
+ * @details Swatches that named it become process swatches (the ink is cleared, CMYK kept), and
+ * rules and aliases that mention it go. Refuses (returns -1, changes nothing) while any paint
+ * entity still uses the ink. Otherwise returns the number of swatches changed.
+ */
+int releaseInk(entt::registry& reg, const std::string& ink);
+
 /** @brief The document's `CInkSetup`, or null when none exists. */
 const ecs::CInkSetup* findInkSetup(entt::registry& reg);
 
