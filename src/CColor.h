@@ -104,5 +104,38 @@ struct CSwatchLibrary {
 	}
 };
 
+/**
+ * @brief How one named ink is handled on output.
+ * @details `alias` prints this ink on another ink's plate (empty = none).
+ * `toProcess` prints it as its CMYK equivalent instead of a Separation.
+ */
+struct InkRule {
+	std::string ink;
+	std::string alias;
+	bool toProcess = false;
+};
+
+/**
+ * @brief Document ink handling (Ink Manager) - host extension `x.rigkit.ink_setup`.
+ * @details Applies at output and in the separation preview; swatches and paints keep
+ * their spot `ink` names. `allToProcess` is the "All Spots to Process" switch.
+ * One per document; resolve through `color::resolveInk` (InkSetup.h), not by hand.
+ */
+struct CInkSetup {
+	static constexpr bool kNoProperties = true;
+	std::vector<InkRule> rules;
+	bool allToProcess = false;
+
+	const InkRule* find(const std::string& ink) const {
+		for (const auto& rule : rules) {
+			if (rule.ink == ink) {
+				return &rule;
+			}
+		}
+		return nullptr;
+	}
+	bool empty() const { return rules.empty() && !allToProcess; }
+};
+
 } // namespace ecs
 } // namespace rigkit

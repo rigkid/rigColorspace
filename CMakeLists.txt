@@ -57,6 +57,8 @@ add_library(${PACK_NAME} STATIC
 	src/ColorHarmony.h
 	src/ColorSeparation.cpp
 	src/ColorSeparation.h
+	src/InkSetup.cpp
+	src/InkSetup.h
 	src/ColorSerializers.cpp
 	src/ColorSerializers.h
 	src/PaintSerializers.cpp

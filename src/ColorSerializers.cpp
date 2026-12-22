@@ -178,6 +178,42 @@ bool deserializeSwatchLibrary(entt::registry& reg, entt::entity e, const ordered
 	return true;
 }
 
+bool serializeInkSetup(entt::registry& reg, entt::entity e, ordered_json& j) {
+	if (!reg.all_of<ecs::CInkSetup>(e)) {
+		return false;
+	}
+	const auto& setup = reg.get<ecs::CInkSetup>(e);
+	j["allToProcess"] = setup.allToProcess;
+	ordered_json rules = ordered_json::array();
+	for (const auto& rule : setup.rules) {
+		ordered_json jr;
+		jr["ink"] = rule.ink;
+		jr["alias"] = rule.alias;
+		jr["toProcess"] = rule.toProcess;
+		rules.push_back(std::move(jr));
+	}
+	j["rules"] = std::move(rules);
+	return true;
+}
+
+bool deserializeInkSetup(entt::registry& reg, entt::entity e, const ordered_json& j) {
+	ecs::CInkSetup setup;
+	setup.allToProcess = j.value("allToProcess", false);
+	if (j.contains("rules") && j["rules"].is_array()) {
+		for (const auto& jr : j["rules"]) {
+			ecs::InkRule rule;
+			rule.ink = jr.value("ink", std::string());
+			rule.alias = jr.value("alias", std::string());
+			rule.toProcess = jr.value("toProcess", false);
+			if (!rule.ink.empty()) {
+				setup.rules.push_back(std::move(rule));
+			}
+		}
+	}
+	reg.emplace_or_replace<ecs::CInkSetup>(e, std::move(setup));
+	return true;
+}
+
 } // namespace
 
 void registerProjectSerializers(project::ComponentSerializerRegistry& registry) {
@@ -192,6 +228,8 @@ void registerProjectSerializers(project::ComponentSerializerRegistry& registry) 
 	project::addSerializer<ecs::CSwatchLibrary>(registry, "SwatchLibrary",
 												"x.rigkit.swatch_library", serializeSwatchLibrary,
 												deserializeSwatchLibrary);
+	project::addSerializer<ecs::CInkSetup>(registry, "InkSetup", "x.rigkit.ink_setup",
+										   serializeInkSetup, deserializeInkSetup);
 }
 
 } // namespace color
