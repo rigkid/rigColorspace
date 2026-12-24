@@ -22,6 +22,9 @@ enum class RenderingIntent {
 /** @brief Parse a kebab intent; unknown or empty uses RelativeColorimetric. */
 RenderingIntent parseRenderingIntent(std::string_view literal);
 
+/** @brief The kebab literal for an intent (inverse of `parseRenderingIntent`). */
+const char* renderingIntentLiteral(RenderingIntent intent);
+
 /**
  * @brief Convert one RGB pixel through ICC profiles to CMYK (0-1, K in .w).
  * @details Falls back to the heuristic `rgbToCmyk` when either profile path is

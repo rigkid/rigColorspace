@@ -73,6 +73,20 @@ RenderingIntent parseRenderingIntent(std::string_view literal) {
 	return RenderingIntent::RelativeColorimetric;
 }
 
+const char* renderingIntentLiteral(RenderingIntent intent) {
+	switch (intent) {
+	case RenderingIntent::Perceptual:
+		return "perceptual";
+	case RenderingIntent::Saturation:
+		return "saturation";
+	case RenderingIntent::AbsoluteColorimetric:
+		return "absolute-colorimetric";
+	case RenderingIntent::RelativeColorimetric:
+	default:
+		return "relative-colorimetric";
+	}
+}
+
 glm::vec4 rgbToCmykIcc(const glm::vec3& rgb, const std::string& srcIccPath,
 					   const std::string& dstIccPath, RenderingIntent intent) {
 	TransformGuard guard;
@@ -84,11 +98,10 @@ glm::vec4 rgbToCmykIcc(const glm::vec3& rgb, const std::string& srcIccPath,
 				   std::clamp(rgb.b, 0.f, 1.f)};
 	float out[4] = {0.f, 0.f, 0.f, 0.f};
 	cmsDoTransform(guard.xform, in, out, 1);
-	// lcms2 CMYK float is 0-100 percent for some profile paths; normalize if needed.
-	const float scale =
-		(out[0] > 1.f || out[1] > 1.f || out[2] > 1.f || out[3] > 1.f) ? 0.01f : 1.f;
-	return {std::clamp(out[0] * scale, 0.f, 1.f), std::clamp(out[1] * scale, 0.f, 1.f),
-			std::clamp(out[2] * scale, 0.f, 1.f), std::clamp(out[3] * scale, 0.f, 1.f)};
+	// lcms2 float CMYK is always 0-100 ink percent. Guessing the scale from the
+	// values misread near-white tints (all channels under 1%) as 0-1 fractions.
+	return {std::clamp(out[0] * 0.01f, 0.f, 1.f), std::clamp(out[1] * 0.01f, 0.f, 1.f),
+			std::clamp(out[2] * 0.01f, 0.f, 1.f), std::clamp(out[3] * 0.01f, 0.f, 1.f)};
 }
 
 bool convertRgb8ToCmyk8(const std::uint8_t* rgb, std::size_t pixelCount, std::uint8_t* cmykOut,

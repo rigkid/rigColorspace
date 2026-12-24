@@ -2,19 +2,22 @@
 
 #include <cctype>
 #include <filesystem>
+#include <fstream>
 
 namespace rigkit {
 namespace color {
 namespace {
 
-std::string g_profilesRoot;
+std::string g_hostRoot; // the app's default tree
+std::string g_userRoot; // the user's Preferences override
 
 std::string joinUnderRoot(std::string_view relative) {
 	namespace fs = std::filesystem;
-	if (g_profilesRoot.empty() || relative.empty()) {
+	const std::string& root = profilesRoot();
+	if (root.empty() || relative.empty()) {
 		return {};
 	}
-	fs::path p = fs::path(g_profilesRoot) / fs::path(std::string(relative));
+	fs::path p = fs::path(root) / fs::path(std::string(relative));
 	std::error_code ec;
 	if (!fs::is_regular_file(p, ec)) {
 		return {};
@@ -25,11 +28,54 @@ std::string joinUnderRoot(std::string_view relative) {
 } // namespace
 
 void setProfilesRoot(std::string path) {
-	g_profilesRoot = std::move(path);
+	g_hostRoot = std::move(path);
+}
+
+void setUserProfilesRoot(std::string path) {
+	g_userRoot = std::move(path);
 }
 
 const std::string& profilesRoot() {
-	return g_profilesRoot;
+	return g_userRoot.empty() ? g_hostRoot : g_userRoot;
+}
+
+std::string resolveProfileId(std::string_view id) {
+	namespace fs = std::filesystem;
+	if (id.empty()) {
+		return {};
+	}
+	if (std::string wellKnown = resolveWellKnownProfile(id); !wellKnown.empty()) {
+		return wellKnown;
+	}
+	if (std::string underRoot = joinUnderRoot(id); !underRoot.empty()) {
+		return underRoot;
+	}
+	std::error_code ec;
+	const fs::path absolute{std::string(id)};
+	if (absolute.is_absolute() && fs::is_regular_file(absolute, ec)) {
+		return absolute.lexically_normal().string();
+	}
+	return {};
+}
+
+ProfileSpace profileSpace(const std::string& path) {
+	std::ifstream in(std::filesystem::path(path), std::ios::binary);
+	char header[20] = {};
+	if (!in.read(header, sizeof(header))) {
+		return ProfileSpace::Other;
+	}
+	// ICC header: bytes 16-19 are the data colour space signature.
+	const std::string_view sig(header + 16, 4);
+	if (sig == "RGB ") {
+		return ProfileSpace::Rgb;
+	}
+	if (sig == "CMYK") {
+		return ProfileSpace::Cmyk;
+	}
+	if (sig == "GRAY") {
+		return ProfileSpace::Gray;
+	}
+	return ProfileSpace::Other;
 }
 
 std::string resolveWellKnownProfile(std::string_view token) {
@@ -63,15 +109,15 @@ std::string resolveWellKnownProfile(std::string_view token) {
 std::vector<std::string> listProfiles() {
 	namespace fs = std::filesystem;
 	std::vector<std::string> out;
-	if (g_profilesRoot.empty()) {
+	const std::string& root = profilesRoot();
+	if (root.empty()) {
 		return out;
 	}
 	std::error_code ec;
-	if (!fs::is_directory(g_profilesRoot, ec)) {
+	if (!fs::is_directory(root, ec)) {
 		return out;
 	}
-	for (fs::recursive_directory_iterator it(g_profilesRoot, ec), end; it != end;
-		 it.increment(ec)) {
+	for (fs::recursive_directory_iterator it(root, ec), end; it != end; it.increment(ec)) {
 		if (ec) {
 			break;
 		}

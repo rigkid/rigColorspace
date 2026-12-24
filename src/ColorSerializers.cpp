@@ -23,7 +23,11 @@ bool unusedCmyk(const glm::vec4& cmyk) {
 
 void writeSolid(ordered_json& j, const ecs::CColor& c) {
 	j["rgba"] = vec4ToJson(c.rgba);
-	if (!unusedCmyk(c.cmyk)) {
+	// The CMYK quad is the print truth only for a CMYK-authored colour or a spot ink. An
+	// RGB-authored colour's lane is derived (the picker syncs it), so it is not stored: the
+	// colour reloads as RGB and re-derives through the document's profiles.
+	const bool cmykAuthored = c.model == static_cast<int>(ecs::ColorModel::CMYK);
+	if (cmykAuthored || (!c.ink.empty() && !unusedCmyk(c.cmyk))) {
 		j["cmyk"] = vec4ToJson(c.cmyk);
 	}
 	if (!c.ink.empty()) {
@@ -38,11 +42,19 @@ void writeSolid(ordered_json& j, const ecs::CColor& c) {
 }
 
 void readSolid(ecs::CColor& c, const ordered_json& j) {
+	if (j.is_array()) {
+		c.rgba = rgbaFromJson(j, c.rgba);
+		return;
+	}
+	if (!j.is_object()) {
+		return;
+	}
 	if (j.contains("rgba")) {
 		c.rgba = rgbaFromJson(j["rgba"], c.rgba);
 	}
 	if (j.contains("cmyk")) {
 		c.cmyk = vec4FromJson(j["cmyk"], c.cmyk);
+		c.model = static_cast<int>(ecs::ColorModel::CMYK);
 	}
 	c.ink = j.value("ink", c.ink);
 	c.overprintFill = j.value("overprintFill", c.overprintFill);
@@ -215,6 +227,14 @@ bool deserializeInkSetup(entt::registry& reg, entt::entity e, const ordered_json
 }
 
 } // namespace
+
+void writeColorJson(ordered_json& j, const ecs::CColor& c) {
+	writeSolid(j, c);
+}
+
+void readColorJson(ecs::CColor& c, const ordered_json& j) {
+	readSolid(c, j);
+}
 
 void registerProjectSerializers(project::ComponentSerializerRegistry& registry) {
 	project::addSerializer<ecs::CColor>(registry, "Color", "rig.paint.solid", serializeColor,

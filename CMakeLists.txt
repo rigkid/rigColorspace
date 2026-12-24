@@ -45,10 +45,14 @@ add_library(${PACK_NAME} STATIC
 	src/CColor.h
 	src/ColorConvert.cpp
 	src/ColorConvert.h
+	src/ColorConverter.cpp
+	src/ColorConverter.h
 	src/ColorIcc.cpp
 	src/ColorIcc.h
 	src/ColorLut.cpp
 	src/ColorLut.h
+	src/ColorPrefs.cpp
+	src/ColorPrefs.h
 	src/ColorProfiles.cpp
 	src/ColorProfiles.h
 	src/ColorTheory.cpp

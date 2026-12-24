@@ -3,8 +3,10 @@
 #include "core/RigKitEngine.h"
 #include "core/pack/MPack.h"
 #include "core/pack/PackRegistry.h"
+#include "core/util/MSettings.h"
 #include "ecs/MEcs.h"
 #include "CColor.h"
+#include "ColorPrefs.h"
 #include "ColorSerializers.h"
 #include "PaintSerializers.h"
 
@@ -25,6 +27,13 @@ void rigColorspace::setup() {
 	if (!engine) {
 		return;
 	}
+	// Preferences > Color Management. Registering applies the saved values and runs
+	// applyChanged, so the user's profiles folder is live before any picker opens.
+	if (auto* settings = engine->getSettingsManager()) {
+		settings->registerPreferences("rigColorspace.color", "Color Management",
+									  &color::colorPrefs(),
+									  []() { color::colorPrefs().applyChanged(); });
+	}
 	auto* ecs = engine->getECSManager();
 	if (!ecs) {
 		return;
@@ -38,6 +47,14 @@ void rigColorspace::setup() {
 	color::registerPaintSerializers(ecs->serializers());
 
 	spdlog::info("[rigColorspace] registered Color + PaintFill/Stroke + SwatchLibrary");
+}
+
+void rigColorspace::cleanup() {
+	if (auto* engine = getEngine()) {
+		if (auto* settings = engine->getSettingsManager()) {
+			settings->unregisterPreferences("rigColorspace.color");
+		}
+	}
 }
 
 } // namespace rigkit

@@ -37,6 +37,19 @@ struct CColor {
 	bool overprintFill = false;
 	bool overprintStroke = false;
 
+	/** @brief The RGB preview as a vec4: `static_cast<glm::vec4>(color)`. */
+	explicit operator glm::vec4() const { return rgba; }
+
+	/** @brief An RGB-authored colour: @p rgba preview, empty CMYK lane, no ink. */
+	static CColor fromRgba(const glm::vec4& rgba) {
+		CColor c;
+		c.rgba = rgba;
+		return c;
+	}
+
+	/** @brief Every field equal, including the CMYK lane, ink and overprint flags. */
+	bool operator==(const CColor&) const = default;
+
 	std::vector<sProp> GetProperties() {
 		static constexpr const char* kModelNames[] = {"RGB", "CMYK"};
 		static constexpr const char* kSpaceNames[] = {"sRGB", "DisplayP3"};

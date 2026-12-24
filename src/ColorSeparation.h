@@ -40,5 +40,13 @@ inline const glm::vec3 kProcessKey{35.f / 255.f, 31.f / 255.f, 32.f / 255.f};
  */
 std::array<Ink, 4> separateCmyk(const glm::vec3& rgb, float strength = 1.f);
 
+/**
+ * @brief The same four inks for a CMYK quad you already have.
+ * @param cmyk C, M, Y, K in 0-1 (K in `.w`), for example from a `ColorConverter` so the
+ * readout follows the document profiles, or a CMYK-authored `CColor`.
+ * @details `separateCmyk` is this over the simple RGB bridge.
+ */
+std::array<Ink, 4> separateInks(const glm::vec4& cmyk, float strength = 1.f);
+
 } // namespace color
 } // namespace rigkit
